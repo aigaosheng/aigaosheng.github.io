@@ -1,0 +1,79 @@
+<!doctype html>
+<!--
+  HushFrame support. The App Store listing's Support URL, and HushFrameSupportURL in
+  HushFrame-Info.plist. Published at aigaosheng.github.io/hushframe/support/.
+  Same style as privacy/, no scripts.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HushFrame support</title>
+<style>
+  :root { --ground:#F6F2EA; --surface:#ECE5D8; --ink:#1A1714; --dust:#6B6258; --accent:#B4471A; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ground:#0B0A09; --surface:#1C1916; --ink:#F3EDE3; --dust:#A39A8E; --accent:#E4652A; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--ground); color:var(--ink);
+         font:17px/1.55 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; }
+  main { max-width:640px; margin:0 auto; padding:40px 16px 64px; }
+  .brand { font-weight:600; letter-spacing:.02em; color:var(--dust); margin:0 0 28px; }
+  .brand a { color:inherit; text-decoration:none; }
+  h1 { font-family:ui-serif, Georgia, serif; font-weight:500; font-size:32px; line-height:1.2; margin:0 0 16px; }
+  h2 { font-size:19px; margin:32px 0 6px; }
+  p { margin:0 0 14px; overflow-wrap:anywhere; }
+  .contact { background:var(--surface); border-radius:12px; padding:14px 16px; margin:0 0 8px; }
+  a { color:var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <p class="brand"><a href="../">HushFrame</a></p>
+  <h1>Help and support</h1>
+  <p class="contact">Write to <a href="mailto:goseng123@gmail.com">goseng123@gmail.com</a>. It helps to include
+  the text under <strong>This device</strong> in Settings → About, which says your iPhone model,
+  memory and what is installed. It contains nothing you have typed or made.</p>
+
+  <h2>Which iPhones does HushFrame work on?</h2>
+  <p>iPhone 14 and later, on iOS 27 or later. Drawing from words works on all of them. Editing
+  photos needs 8 GB of memory: iPhone 15 Pro and later.</p>
+
+  <h2>Why does it download so much the first time?</h2>
+  <p>The image model is too large to put inside the app, so HushFrame downloads it once, after you
+  ask it to: 4.4 GB to start, or 10.9 GB with Edit with words and the portrait and story shapes.
+  The model for lettering in Chinese is a separate, optional download from Options (5.6 to
+  9.3 GB, depending on your iPhone). Keep the app open on Wi-Fi until it finishes; the screen
+  stays on while it downloads. You need free space for the download and about as much again the
+  first time each kind of picture is drawn, which the system uses to prepare the model for your
+  iPhone.</p>
+
+  <h2>Why does a picture take a minute?</h2>
+  <p>Every picture is drawn by your iPhone's own chip, with nothing sent to a server. That is
+  slower than a data center and costs nothing, with no limit. The first picture after installing
+  is slower still, because the model is being prepared for your device. Keep HushFrame on screen
+  while it draws: if you leave, it pauses and carries on when you come back.</p>
+
+  <h2>How do I get Chinese lettering?</h2>
+  <p>Open Options (the ••• button) and choose <strong>Lettering in Chinese</strong>. That downloads
+  a second model, Z-Image Turbo. Once it is installed, Options lets you switch between the two:
+  Z-Image letters Chinese and English; the first model edits photos with words.</p>
+
+  <h2>Does it need an internet connection?</h2>
+  <p>Only for the one-time download. After that it works in airplane mode.</p>
+
+  <h2>Why was a picture not shown?</h2>
+  <p>Every picture is checked on your device before it is shown, and a picture the check flags is
+  not saved. The check errs on the side of caution. The same words draw a different picture each
+  time, so trying again usually works.</p>
+
+  <h2>Where are my pictures?</h2>
+  <p>In the Pictures tab, stored inside the app. Tap Save on a picture to add it to your Photos
+  library. Deleting the app deletes the pictures it holds, so save the ones you want to keep.</p>
+
+  <h2>Does anyone see what I type?</h2>
+  <p>No. See the <a href="../privacy/">privacy policy</a>: nothing you type or make leaves your
+  iPhone unless you share it yourself.</p>
+</main>
+</body>
+</html>
