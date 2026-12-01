@@ -1,4 +1,3 @@
-
 ---
 layout: post
 title: "AI Security & Risk Brief: Canada Flags AI-Enabled Intrusion"
