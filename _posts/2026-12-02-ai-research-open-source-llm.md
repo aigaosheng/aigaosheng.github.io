@@ -1,4 +1,3 @@
-
 ---
 layout: post
 title: "AI Research & Open-Source LLM Brief: Amazon Unveils Ergo Open-Weight Model"
