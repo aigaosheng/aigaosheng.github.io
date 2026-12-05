@@ -1,5 +1,6 @@
 import contextlib
 import io
+import json
 import os
 import tempfile
 import unittest
@@ -16,6 +17,69 @@ SLUG = "payments"
 def make_brief(stories):
     headings = "\n".join(f"### {i}. 🤖 **Story {i}**" for i in range(1, stories + 1))
     return f"---\npermalink: /{SLUG}-brief-{EDITION_DATE}/\n---\n\n{headings}\n"
+
+
+class GenerateOpenCodeTests(unittest.TestCase):
+    def test_uses_free_default_model_and_web_only_agent(self):
+        def fake_run(command, **kwargs):
+            self.assertEqual(command[:5], [
+                "opencode", "--standalone", "run", "--model",
+                "opencode/deepseek-v4.1-flash-free#high",
+            ])
+            self.assertEqual(command[5], "research prompt")
+            with open(os.path.join(kwargs["cwd"], "opencode.json"),
+                      encoding="utf-8") as f:
+                config = json.load(f)
+            permission = config["permission"]
+            self.assertEqual(permission, {
+                "*": "deny",
+                "websearch": "allow",
+                "webfetch": "allow",
+            })
+            return SimpleNamespace(returncode=0, stdout="brief", stderr="")
+
+        with patch.object(daily_briefs.subprocess, "run", side_effect=fake_run) as run:
+            reply = daily_briefs.generate("research prompt", "opencode", None, "high")
+
+        self.assertEqual(reply, "brief")
+        run.assert_called_once()
+
+
+class GenerateCodexTests(unittest.TestCase):
+    def test_passes_prompt_as_exec_argument(self):
+        def fake_run(command, **kwargs):
+            self.assertEqual(command[command.index("exec") + 1], "--json")
+            self.assertEqual(command[-1], "research prompt")
+            self.assertNotIn("input", kwargs)
+            self.assertIs(kwargs["stdin"], daily_briefs.subprocess.DEVNULL)
+            output_path = command[command.index("--output-last-message") + 1]
+            with open(output_path, "w", encoding="utf-8") as f:
+                f.write("brief")
+            return SimpleNamespace(returncode=0, stdout="", stderr="")
+
+        with patch.object(daily_briefs.subprocess, "run", side_effect=fake_run) as run:
+            reply = daily_briefs.generate("research prompt", "codex", None, "high")
+
+        self.assertEqual(reply, "brief")
+        run.assert_called_once()
+
+    def test_reports_codex_json_error_instead_of_stderr_status(self):
+        error_message = "You have hit your usage limit."
+        output = "\n".join([
+            json.dumps({"type": "turn.started"}),
+            json.dumps({"type": "turn.failed", "error": {"message": error_message}}),
+        ])
+        result = SimpleNamespace(
+            returncode=1,
+            stdout=output,
+            stderr="Reading additional input from stdin...",
+        )
+
+        with patch.object(daily_briefs.subprocess, "run", return_value=result):
+            with self.assertRaisesRegex(RuntimeError, "usage limit") as raised:
+                daily_briefs.generate("research prompt", "codex", None, "high")
+
+        self.assertNotIn("stdin", str(raised.exception))
 
 
 class RunTopicTargetTests(unittest.TestCase):

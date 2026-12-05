@@ -9,6 +9,7 @@
     python3 _tools/daily_briefs.py --jobs 4              # 4 topics at once
     python3 _tools/daily_briefs.py --effort high         # thinking effort (default: high)
     python3 _tools/daily_briefs.py --provider codex      # use Codex CLI instead of Claude
+    python3 _tools/daily_briefs.py --provider opencode  # use OpenCode with a free model
     python3 _tools/daily_briefs.py --target-stories 8    # aim for 8 verified stories per topic
 
 How the placeholders are filled
@@ -26,10 +27,12 @@ How the placeholders are filled
                      more cross-topic repeats; the check against each topic's
                      previous edition is unaffected.
 
-Each brief is written by Claude (`claude -p --model sonnet`) or Codex CLI
-(`codex exec --search`); choose with --provider. Claude allows only WebSearch
-and WebFetch. Codex runs ephemerally outside the repository, with live web
-search enabled and shell tools disabled. The brief is saved to
+Each brief is written by Claude (`claude -p --model sonnet`), Codex CLI
+(`codex exec --search`), or OpenCode (`opencode run`); choose with --provider.
+OpenCode defaults to the free `opencode/deepseek-v4.1-flash-free` model and
+allows only web search and fetch. Claude allows only WebSearch and WebFetch.
+Codex runs ephemerally outside the repository, with live web search enabled
+and shell tools disabled. The brief is saved to
 _posts/<EDITION_DATE>-<TOPIC_SLUG>.md. Output that does not start with YAML
 front matter or carries the wrong permalink is not saved to _posts; the raw
 reply goes to _logs/ (ignored by Jekyll) for a look.
@@ -80,6 +83,7 @@ TOPICS = (
 
 # Research can take a while; give each topic up to 20 minutes.
 TIMEOUT = 20 * 60
+OPENCODE_DEFAULT_MODEL = "opencode/deepseek-v4.1-flash-free"
 
 # The prompt proper starts at the "## TOPIC:" line; everything above it is the
 # usage note for humans.
@@ -165,6 +169,34 @@ def clean(reply):
 
 def generate(prompt, provider, model, effort=None):
     """Run the selected CLI and return its final reply text."""
+    if provider == "opencode":
+        model_ref = model or OPENCODE_DEFAULT_MODEL
+        if effort and "#" not in model_ref:
+            model_ref += f"#{effort}"
+        with tempfile.TemporaryDirectory() as workdir:
+            config_path = os.path.join(workdir, "opencode.json")
+            with open(config_path, "w", encoding="utf-8") as f:
+                json.dump({
+                    "$schema": "https://opencode.ai/config.json",
+                    "permission": {
+                        "*": "deny",
+                        "websearch": "allow",
+                        "webfetch": "allow",
+                    },
+                }, f)
+            cmd = [
+                "opencode", "--standalone", "run",
+                "--model", model_ref, prompt,
+            ]
+            result = subprocess.run(cmd, capture_output=True, text=True,
+                                    timeout=TIMEOUT, cwd=workdir)
+            if result.returncode != 0:
+                raise RuntimeError(result.stderr.strip() or result.stdout.strip()[-300:]
+                                   or f"opencode exited {result.returncode}")
+            if not result.stdout.strip():
+                raise RuntimeError("opencode completed without writing its final reply")
+            return result.stdout
+
     if provider == "claude":
         cmd = ["claude", "-p", "--output-format", "json",
                "--allowedTools", "WebSearch", "WebFetch"]
@@ -204,10 +236,26 @@ def generate(prompt, provider, model, effort=None):
             cmd += ["--model", model]
         if effort:
             cmd += ["--config", f'model_reasoning_effort="{effort}"']
-        result = subprocess.run(cmd, input=prompt, capture_output=True, text=True,
+        cmd.append(prompt)
+        result = subprocess.run(cmd, stdin=subprocess.DEVNULL,
+                                capture_output=True, text=True,
                                 timeout=TIMEOUT, cwd=workdir)
         if result.returncode != 0:
-            raise RuntimeError(result.stderr.strip() or result.stdout.strip()[-300:]
+            error_message = ""
+            for line in result.stdout.splitlines():
+                try:
+                    event = json.loads(line)
+                except ValueError:
+                    continue
+                if not isinstance(event, dict):
+                    continue
+                if event.get("type") == "turn.failed":
+                    error = event.get("error")
+                    if isinstance(error, dict) and isinstance(error.get("message"), str):
+                        error_message = error["message"]
+                        break
+            raise RuntimeError(error_message or result.stdout.strip()[-300:]
+                               or result.stderr.strip()
                                or f"codex exited {result.returncode}")
         if not os.path.isfile(output_path):
             raise RuntimeError("codex completed without writing its final reply")
@@ -325,11 +373,12 @@ def main():
     ap.add_argument("--date", help="edition date YYYY-MM-DD (default: today, SGT)")
     ap.add_argument("--publish-time", help="HH:MM SGT (default: SGT clock when each topic starts)")
     ap.add_argument("--topic", action="append", help="only this topic; repeatable")
-    ap.add_argument("--provider", choices=["claude", "codex"], default="claude",
+    ap.add_argument("--provider", choices=["claude", "codex", "opencode"], default="claude",
                     help="CLI backend (default: claude)")
     ap.add_argument("--model",
                     help="model passed to the selected CLI (default: sonnet for Claude, "
-                         "Codex CLI default for Codex)")
+                         "Codex CLI default for Codex, "
+                         f"{OPENCODE_DEFAULT_MODEL} for OpenCode)")
     ap.add_argument("--effort", default="high",
                     choices=["low", "medium", "high", "xhigh", "max"],
                     help="thinking effort passed to the selected CLI (default: high); "
