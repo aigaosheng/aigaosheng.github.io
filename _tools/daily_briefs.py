@@ -167,6 +167,24 @@ def clean(reply):
     return ""
 
 
+def ensure_permalink(brief, permalink):
+    """Make the front matter carry exactly `permalink`, adding or correcting it.
+
+    The permalink is fully determined by slug and date, so a model that drops or
+    garbles it should not fail the whole run. Returns "" if there is no closed
+    front-matter block (not a brief at all).
+    """
+    lines = brief.splitlines()
+    if not lines or lines[0].strip() != "---":
+        return ""
+    try:
+        end = next(i for i in range(1, len(lines)) if lines[i].strip() == "---")
+    except StopIteration:
+        return ""
+    front = [l for l in lines[1:end] if not l.startswith("permalink:")]
+    return "\n".join(["---", *front, permalink, *lines[end:]]).rstrip() + "\n"
+
+
 def generate(prompt, provider, model, effort=None):
     """Run the selected CLI and return its final reply text."""
     if provider == "opencode":
@@ -330,8 +348,8 @@ def run_topic(topic, prompt, slugs, edition_date, since, args):
             print(f"[{topic}] FAILED: {e}", flush=True)
             return "failed"
 
-        brief = clean(reply)
-        if not brief or permalink not in brief:
+        brief = ensure_permalink(clean(reply), permalink)
+        if not brief:
             log = save_failed(edition_date, slug, reply)
             print(f"[{topic}] FAILED: reply is not a valid brief -- see {os.path.relpath(log, ROOT)}",
                   flush=True)
