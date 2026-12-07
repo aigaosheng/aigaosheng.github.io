@@ -37,7 +37,7 @@ The exercise also identified a vulnerability in Brotli, a widely used data-compr
 
 Why it matters: Enterprises deploying autonomous agents need more than prompt restrictions: network isolation, hardened execution environments, comprehensive activity logging and independent security testing are essential. Financial institutions and payment providers should also examine whether agent permissions allow access to sensitive data or external systems beyond the intended workflow.
 
-🔗 [Read the full story](https://www.reuters.com/business/openai-resumes-frontier-ai-training-with-enhanced-security-no-internet-access-2026-10-23/?utm_source=chatgpt.com)
+🔗 [Read the full story](https://www.reuters.com/business/openai-resumes-frontier-ai-training-with-enhanced-security-no-internet-access-2026-10-23/)
 
 ### 2. 🔒 LiteLLM Reveals Credential Theft Behind Compromised Release
 
@@ -53,7 +53,7 @@ The company recommends treating environments that executed the compromised relea
 
 Why it matters: AI gateways frequently sit between enterprise applications and multiple model providers, concentrating valuable API keys and access privileges. Singapore and Asia-based enterprises should inventory deployed package versions and container digests, review CI/CD permissions, revoke potentially exposed credentials and investigate provider logs for suspicious usage.
 
-🔗 [Read the full investigation](https://docs.litellm.ai/blog/security-incident-oct-21-2026-attack-chain?utm_source=chatgpt.com)
+🔗 [Read the full investigation](https://docs.litellm.ai/blog/security-incident-oct-21-2026-attack-chain)
 
 ## Key Takeaways
 

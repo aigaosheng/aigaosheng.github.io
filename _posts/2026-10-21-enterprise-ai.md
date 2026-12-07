@@ -37,7 +37,7 @@ The deal follows OpenAI's expansion onto Amazon Web Services and gives enterpris
 
 Why it matters: Enterprises may have greater flexibility to select models without relocating data or creating separate infrastructure arrangements. For organisations in Singapore and across Asia, the strategic question is increasingly how to compare models across providers while maintaining consistent data governance, security, cost controls and vendor accountability.
 
-🔗 [Read the full story](https://www.axios.com/2026/10/21/openai-google-cloud-ai-models?utm_source=chatgpt.com)
+🔗 [Read the full story](https://www.axios.com/2026/10/21/openai-google-cloud-ai-models)
 
 ### 2. 🤖 Accenture and NVIDIA Expand Governed Agentic AI Infrastructure
 
@@ -51,7 +51,7 @@ Accenture also describes applications in financial services, including customer 
 
 Why it matters: Banks, insurers and other regulated enterprises need more than capable models: they require controlled execution, traceable decisions, operational monitoring and clear accountability. These capabilities are relevant to Asian financial institutions assessing agentic AI for compliance, customer operations and workflow automation.
 
-🔗 [Read the full story](https://newsroom.accenture.com/blogs/2026/accenture-expands-enterprise-agentic-ai-capabilities-with-ai-foundation-and-ai-factory?utm_source=chatgpt.com)
+🔗 [Read the full story](https://newsroom.accenture.com/blogs/2026/accenture-expands-enterprise-agentic-ai-capabilities-with-ai-foundation-and-ai-factory)
 
 ## Key Takeaways
 
