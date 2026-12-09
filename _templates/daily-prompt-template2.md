@@ -131,169 +131,152 @@ Do not invent stories to fill the brief. The normal `MY TAKE` comment must still
 
 ---
 
-# Output format — strict requirements
+# OUTPUT FORMAT — STRICT GITHUB PAGES / JEKYLL COMPATIBILITY
 
-## A. Return a raw Markdown document
+## A. Raw Markdown Output (CRITICAL)
 
-The final answer must be the actual contents of a `.md` file.
+The final response must be a **raw Markdown document**, ready to copy directly into a `.md` file in a GitHub Pages/Jekyll repository.
 
-These rules are mandatory:
+Follow these rules without exception:
 
-1. The first character of the response must be the first hyphen of the opening YAML delimiter `---`.
+1. The very first character must be `-`, starting the YAML front matter delimiter `---`.
 2. The first line must be exactly `---`.
-3. Do not include an introduction, explanation, confirmation, sign-off or research commentary outside the document.
-4. Do not wrap the entire response in triple-backtick code fences.
-5. Do not wrap the document in XML, HTML, `<escape>` tags or any other container.
-6. Use real line breaks throughout the document. Never output the entire document as one long line.
-7. Do not escape Markdown syntax. Never prefix Markdown characters with unnecessary backslashes.
-8. Do not output `\---`, `\#`, `\##`, `\###`, `\*\*`, `\*`, `\[`, `\]` or escaped Markdown links.
-9. Use normal Markdown syntax: `**bold**`, `*italic*`, `# Heading` and `[link text](https://example.com)`.
-10. Do not substitute literal `\n` sequences for actual line breaks.
-11. Do not HTML-encode ordinary Markdown characters.
-12. Do not put the front matter, headings, paragraphs or separate list items on a single line.
-13. Do not use a code block to display the finished document.
+3. Output actual Markdown and YAML source, not a rendered or escaped representation.
+4. Use real newline characters between every line.
+5. Never insert backslashes to escape Markdown syntax.
+6. Never append backslashes to line endings.
+7. Never HTML-encode spaces, hyphens, Markdown characters or indentation.
+8. Never output HTML entities such as `&#x20;`, `&nbsp;` or `&#45;` in place of ordinary characters.
+9. Never wrap the document in `<escape>`, XML, HTML or other formatting tags.
+10. Never wrap the entire document in triple-backtick code fences.
+11. Never put the document inside a JSON object or other container.
+12. Do not put the YAML front matter or Markdown body into a single line.
+13. Do not add introductory text, explanations, confirmations or closing remarks.
+14. Do not use literal `\n` in place of actual line breaks.
 
-The output must be directly copyable into a plain-text Markdown file.
+**IMPORTANT:** Output must contain the actual characters `---`, `#`, `##`, `###`, `**`, `*`, `-` and `[]()` wherever Markdown syntax requires them. Do not prefix them with backslashes.
 
-## B. Front matter
+## B. YAML Front Matter — Valid Jekyll Syntax
 
-Start the document with the following structure, replacing every placeholder with the correct value:
+Use exactly this structure, replacing placeholders with actual values:
 
 ---
 layout: post
-title: "[TOPIC] Brief: [LEAD headline, max 8 words, Title Case]"
-series: "[SERIES]"
-description: "[One sentence, maximum 155 characters, naming the companies or regulators in the top 2-3 stories]"
-date: [EDITION_DATE] [PUBLISH_TIME]:00 +0800
+title: "TOPIC Brief: Lead Headline"
+series: "Series Name"
+description: "A concise description of the main stories."
+date: YYYY-MM-DD HH:MM:SS +0800
 type: post
 published: true
 status: publish
 categories: [briefing]
 tags:
-  - [FIXED_TAG_1]
-  - [FIXED_TAG_2]
-  - [FIXED_TAG_3]
+  - Fixed Tag 1
+  - Fixed Tag 2
+  - Fixed Tag 3
 keywords:
-  - [lowercase search phrase 1]
-  - [lowercase search phrase 2]
-  - [lowercase search phrase 3]
-  - [lowercase search phrase 4]
-permalink: /[TOPIC_SLUG]-brief-[EDITION_DATE]/
+  - lowercase keyword phrase 1
+  - lowercase keyword phrase 2
+  - lowercase keyword phrase 3
+  - lowercase keyword phrase 4
+permalink: /topic-slug-brief-YYYY-MM-DD/
 ---
 
-Front matter requirements:
+YAML requirements:
 
-- The opening and closing `---` delimiters must each occupy a line by themselves.
-- The front matter must be valid YAML with no blank lines inside it.
-- `tags`, `keywords` and `permalink` must be top-level keys.
-- Copy every fixed tag from the selected topic row, preserving the exact spelling, capitalization and order.
-- Write each tag as an individual YAML list item. Do not combine multiple tags into one list item.
-- You may add up to two additional tags for central companies, regulators or products, provided they are supported by the included stories.
-- Write 4–6 relevant lowercase search phrases under `keywords`, each as an individual YAML list item.
-- Do not put square-bracketed explanatory placeholders in the finished output.
-- Quote YAML values when needed to preserve valid parsing, particularly values containing special characters.
-- Use the exact series name and topic slug from the topic table.
-- Use `date: YYYY-MM-DD HH:MM:00 +0800`, using the supplied edition date and publication time.
-- Set the permalink to `/<TOPIC_SLUG>-brief-<EDITION_DATE>/`.
-- Do not insert a blank line between the opening delimiter and the first YAML key, or between YAML keys.
-- Insert exactly one blank line after the closing delimiter before the first body heading.
+- No blank lines inside front matter.
+- Use exactly two spaces for YAML list indentation.
+- Use actual spaces, never HTML entities or encoded spaces.
+- Use actual YAML list markers (`-`), without preceding backslashes.
+- All metadata fields must be top-level keys.
+- Preserve exact SERIES, TOPIC_SLUG and FIXED_TAGS from the topic table.
+- Quote strings containing YAML-sensitive characters where necessary.
+- Date format must be `YYYY-MM-DD HH:MM:SS +0800`.
+- The opening and closing `---` delimiters must each occupy their own line.
+- Insert exactly one blank line after the closing delimiter.
 
-## C. Title rules
+## C. Markdown Body
 
-- The YAML `title` must start with `[TOPIC] Brief:`, using the TOPIC spelling from the table.
-- Follow it with a factual, keyword-rich headline describing the lead story.
-- Keep the lead headline to no more than eight words after the prefix.
-- Use Title Case for the headline.
-- Do not include the edition date in the title.
-- Do not use an emoji in the title.
-- Do not add another colon after the required prefix.
-- The first body heading must exactly match the complete YAML title.
+Immediately after the front matter, output the Markdown body.
 
-Example:
+Example structure:
 
-`Enterprise AI Brief: HCLTech and Anthropic Launch Agentic AI Unit`
+# Enterprise AI Brief: Lead Headline
 
-## D. Body structure
-
-Use the following layout, preserving the Markdown heading levels and blank lines:
-
-# [EXACT SAME TEXT AS YAML TITLE]
-
-**Today:** [One concise sentence explaining why today's brief matters to the target reader.]
+**Today:** A concise executive-level summary.
 
 ## Top Stories
 
-### 1. 🤖 **[Factual headline]**
+### 1. 🤖 **Story Headline**
 
-*[Original publisher] · [Month D, YYYY]*
+*Publisher · December 9, 2026*
 
-**Bottom line:** [One self-contained sentence stating the main takeaway.]
+**Bottom line:** Main takeaway.
 
-[Two or three sentences of paraphrased facts and context, supported by the linked source.]
+Supporting facts and context.
 
-**Why it matters:** [One or two sentences explaining the business, strategic or market impact, with an Asia perspective where relevant.]
+**Why it matters:** Business implications.
 
-🔗 [Read the full story](https://original-publisher-url)
-
----
-
-### 2. 💳 **[Factual headline]**
-
-*[Original publisher] · [Month D, YYYY]*
-
-**Bottom line:** [One self-contained sentence stating the main takeaway.]
-
-[Two or three sentences of paraphrased facts and context.]
-
-**Why it matters:** [One or two sentences explaining the business, strategic or market impact.]
-
-🔗 [Read the full story](https://original-publisher-url)
+🔗 [Read the full story](https://example.com/original-article)
 
 ---
 
-Continue for each qualifying story, numbering consecutively up to 10.
+### 2. 💳 **Second Story Headline**
 
-Body formatting rules:
+*Publisher · December 9, 2026*
 
-- Use `#` for the main title, `##` for major sections and `###` for individual stories.
-- Each story heading must start with its number and exactly one category emoji.
-- Use bold for the `Today:`, `Bottom line:` and `Why it matters:` labels.
-- Use italics for the publisher and publication date.
-- Put the story summary, labels and source link on separate lines or paragraphs as shown.
-- Separate consecutive stories with a horizontal rule consisting of exactly three hyphens (`---`) on its own line.
-- Insert a blank line before and after each horizontal rule.
-- Do not use `###` for any purpose other than story headings.
-- Do not add a separate horizontal rule immediately before the first story.
-- Do not add a horizontal rule between the last story and `## Key Takeaways`.
-- Do not add citations in a separate footnote section. The direct article link within each story is the required source link.
+**Bottom line:** Main takeaway.
 
-After the stories, output:
+Supporting facts and context.
+
+**Why it matters:** Business implications.
+
+🔗 [Read the full story](https://example.com/original-article)
 
 ## Key Takeaways
 
-- [Cross-story pattern or implication 1]
-- [Cross-story pattern or implication 2]
-- [Cross-story pattern or implication 3]
+- First takeaway.
+- Second takeaway.
+- Third takeaway.
 
 ## What to Watch
 
-[One or two sentences identifying concrete upcoming signals, decisions, publication dates or measurable developments to monitor. Do not invent future dates.]
+Future developments to monitor.
 
-  
+<!-- MY TAKE -->
 
-The `MY TAKE` comment must appear exactly once at the end of the body. Do not rewrite, remove or expose it as visible prose.
+## D. Mandatory Output Validation
 
-## E. Zero-story format
+Before responding, silently validate the generated document:
 
-If no stories qualify, the document must still contain valid front matter using the selected topic's series, tags and slug.
+**YAML validation**
+- First line is exactly `---`.
+- YAML is valid and parseable.
+- All required metadata fields are present.
+- No blank lines inside front matter.
+- Correct two-space list indentation.
+- No HTML entities.
+- No escaped line endings.
+- Correct tags, keywords and permalink.
 
-After the closing YAML delimiter and one blank line, output:
+**Markdown validation**
+- First body heading exactly matches the YAML title.
+- All headings use correct Markdown syntax.
+- Lists use ordinary hyphens.
+- Links use standard `[text](https://...)` syntax.
+- Horizontal rules contain exactly three hyphens.
+- Actual newlines separate all Markdown elements.
+- No unnecessary backslashes.
+- No literal `\n` sequences.
+- No outer code fences or HTML/XML wrappers.
 
-No qualifying stories were published after [SINCE].
+**Final output validation**
+- Output starts directly with `---`.
+- Output ends with the required MY TAKE comment.
+- No explanations before or after the document.
+- The result can be copied directly into a `.md` file and committed to GitHub without manual corrections.
 
-Then include the unchanged `MY TAKE` comment on a separate line.
-
-Do not include `## Top Stories`, empty story headings, invented links or invented facts in the zero-story case.
+**NON-NEGOTIABLE:** Return the actual raw GitHub Pages/Jekyll Markdown source, not a visually formatted or escaped representation of that source.
 
 ---
 
