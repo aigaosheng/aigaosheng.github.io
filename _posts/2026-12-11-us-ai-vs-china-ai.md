@@ -49,7 +49,7 @@ The proposed ownership model could improve post-shipment visibility, although it
 
 For Singapore and Southeast Asia, the implications are particularly significant. Regional data centres and cloud providers serving international AI customers may face stronger customer due diligence, hardware tracking and export-control compliance requirements. AI infrastructure providers should prepare for greater scrutiny of beneficial ownership, end users and cross-border compute access.
 
-🔗 [Read the full story](https://www.reuters.com/business/us-lawmakers-grill-nvidia-ceo-classified-intelligence-briefing-2026-12-10/?utm_source=chatgpt.com)
+🔗 [Read the full story](https://www.reuters.com/business/us-lawmakers-grill-nvidia-ceo-classified-intelligence-briefing-2026-12-10/)
 
 ### **2. 🌐 Europe challenges proposed US expansion of global AI semiconductor export controls**
 
@@ -71,7 +71,7 @@ If US export restrictions increasingly become requirements for allied countries,
 
 For Asian semiconductor manufacturers, equipment suppliers and AI infrastructure investors, the potential consequences extend beyond US-China trade. Companies should monitor whether export-control requirements become increasingly coordinated across jurisdictions or remain subject to national policy decisions.
 
-🔗 [Read the full story](https://www.ft.com/content/a7889d28-94bf-4cbd-a622-0c0516730ba8?utm_source=chatgpt.com)
+🔗 [Read the full story](https://www.ft.com/content/a7889d28-94bf-4cbd-a622-0c0516730ba8)
 
 ## **Key Takeaways**
 
