@@ -30,7 +30,12 @@ How the placeholders are filled
 Each brief is written by Claude (`claude -p --model sonnet`), Codex CLI
 (`codex exec --search`), or OpenCode (`opencode run`); choose with --provider.
 OpenCode defaults to the free `opencode/deepseek-v4.1-flash-free` model and
-allows only web search and fetch. Claude allows only WebSearch and WebFetch.
+allows only web search and fetch. Claude gets WebSearch, WebFetch and Bash, and runs
+in safe mode without MCP servers: skills, plugins, CLAUDE.md and the other tools
+would otherwise add tens of thousands of tokens to every turn of the research loop.
+Bash lets it use curl for issuer pages and publication timestamps that the web
+tools miss. It is not pre-approved, so your Claude permission mode decides on each
+command (`auto` reviews them; the default mode denies them in `claude -p`).
 Codex runs ephemerally outside the repository, with live web search enabled
 and shell tools disabled. The brief is saved to
 _posts/<EDITION_DATE>-<TOPIC_SLUG>.md. Output that does not start with YAML
@@ -38,8 +43,10 @@ front matter or carries the wrong permalink is not saved to _posts; the raw
 reply goes to _logs/ (ignored by Jekyll) for a look.
 
 A brief below --target-stories is retried (--retries) with an instruction to
-broaden the research. The best valid version is saved even if the target cannot
-be met; a zero-story result is treated as a failure unless --allow-empty is set.
+broaden the research. The retry is given the previous brief, so it spends its
+tokens on new stories rather than on finding the same ones again. The best valid
+version is saved even if the target cannot be met or a retry fails; a zero-story
+result is treated as a failure unless --allow-empty is set.
 No retry may invent or weaken verification requirements to hit the target.
 
 Existing briefs are skipped unless --force, so a re-run only fills the gaps.
@@ -111,6 +118,16 @@ def topic_slugs(template_text):
         if not name.startswith("-"):  # skip the |---|---| separator row
             slugs[name.strip().lower()] = slug
     return slugs
+
+
+def only_topic_row(prompt, topic):
+    """Drop the other topics' rows from the topic table; the model needs just one."""
+    def wanted(line):
+        row = TABLE_ROW.match(line)
+        return (not row or row.group(1).startswith("-")
+                or row.group(1).lower() == topic.lower())
+
+    return "".join(l for l in prompt.splitlines(keepends=True) if wanted(l))
 
 
 def stories(path):
@@ -185,6 +202,16 @@ def ensure_permalink(brief, permalink):
     return "\n".join(["---", *front, permalink, *lines[end:]]).rstrip() + "\n"
 
 
+def usage_summary(data):
+    """Token counts and cost from a `claude --output-format json` reply."""
+    usage = data.get("usage") or {}
+    return (f"tokens: input={usage.get('input_tokens', 0)} "
+            f"cache_write={usage.get('cache_creation_input_tokens', 0)} "
+            f"cache_read={usage.get('cache_read_input_tokens', 0)} "
+            f"output={usage.get('output_tokens', 0)} "
+            f"cost=${data.get('total_cost_usd') or 0:.2f}")
+
+
 def generate(prompt, provider, model, effort=None):
     """Run the selected CLI and return its final reply text."""
     if provider == "opencode":
@@ -216,7 +243,11 @@ def generate(prompt, provider, model, effort=None):
             return result.stdout
 
     if provider == "claude":
+        # --tools limits the set; --allowedTools only pre-approves. Bash is left out of
+        # the latter so the user's permission mode still vets every command.
         cmd = ["claude", "-p", "--output-format", "json",
+               "--safe-mode", "--strict-mcp-config",
+               "--tools", "WebSearch,WebFetch,Bash",
                "--allowedTools", "WebSearch", "WebFetch"]
         cmd += ["--model", model or "sonnet"]
         if effort:
@@ -237,7 +268,7 @@ def generate(prompt, provider, model, effort=None):
         denials = data.get("permission_denials") or []
         names = sorted({d.get("tool_name", "?") for d in denials if isinstance(d, dict)})
         print(f"    claude turns={data.get('num_turns')} "
-              f"denied_tools={', '.join(names) or 'none'}", flush=True)
+              f"denied_tools={', '.join(names) or 'none'} {usage_summary(data)}", flush=True)
         return reply
 
     with tempfile.TemporaryDirectory() as workdir:
@@ -287,19 +318,20 @@ def story_count(brief):
 
 
 def expanded_research_prompt(prompt, previous_brief, story_count, target):
-    """Ask for a broader second pass while preserving the previous verified candidates."""
-    previous_headlines = STORY_HEADING.findall(previous_brief)
-    candidates = "\n".join(f"- {headline.strip()}" for headline in previous_headlines)
+    """Ask for a broader second pass that builds on the previous brief."""
+    previous = previous_brief.strip() if story_count else "none"
     return (
         f"{prompt}\n\n"
-        "## Expanded research pass\n"
+        "# Expanded research pass\n\n"
         f"The previous attempt found {story_count} qualifying stories, below the target of "
         f"{target}. Do a broader search using additional query angles and relevant source types; "
-        "do not stop after one or two results. Preserve these candidates if they still meet all "
-        "date, topic, source and verification requirements, and add other distinct qualifying "
-        "stories. Return the complete revised Markdown brief, not an addendum. The target is a "
-        "research goal, not permission to include weak, duplicate or unverified stories.\n"
-        f"Previously found candidate headlines:\n{candidates or '- none'}"
+        "do not stop after one or two results. The stories in the previous brief below were "
+        "opened and verified under the same rules: keep them without searching for or opening "
+        "them again, unless new evidence shows that one is wrong, out of scope or a duplicate. "
+        "Spend the research on other distinct qualifying stories, then re-rank all of them. "
+        "Return the complete revised Markdown brief, not an addendum. The target is a "
+        "research goal, not permission to include weak, duplicate or unverified stories.\n\n"
+        f"<previous_brief>\n{previous}\n</previous_brief>"
     )
 
 
@@ -323,7 +355,7 @@ def run_topic(topic, prompt, slugs, edition_date, since, args):
         return "skipped"
 
     publish_time = args.publish_time or dt.datetime.now(SGT).strftime("%H:%M")
-    filled = fill(prompt,
+    filled = fill(only_topic_row(prompt, topic),
                   TOPIC=topic,
                   EDITION_DATE=edition_date,
                   PUBLISH_TIME=publish_time,
@@ -345,12 +377,20 @@ def run_topic(topic, prompt, slugs, edition_date, since, args):
         try:
             reply = generate(attempt_prompt, args.provider, args.model, args.effort)
         except (RuntimeError, subprocess.TimeoutExpired) as e:
+            if best_count > 0:
+                print(f"[{topic}] attempt {attempt} failed, keeping the earlier brief: {e}",
+                      flush=True)
+                break
             print(f"[{topic}] FAILED: {e}", flush=True)
             return "failed"
 
         brief = ensure_permalink(clean(reply), permalink)
         if not brief:
             log = save_failed(edition_date, slug, reply)
+            if best_count > 0:
+                print(f"[{topic}] attempt {attempt} is not a valid brief, keeping the earlier "
+                      f"one -- see {os.path.relpath(log, ROOT)}", flush=True)
+                break
             print(f"[{topic}] FAILED: reply is not a valid brief -- see {os.path.relpath(log, ROOT)}",
                   flush=True)
             return "failed"
@@ -377,7 +417,7 @@ def run_topic(topic, prompt, slugs, edition_date, since, args):
     shortfall = best_count < args.target_stories
     if shortfall:
         print(f"[{topic}] only {best_count} stories in the best response after "
-              f"{args.retries + 1} attempt(s); saving below target "
+              f"{attempt} attempt(s); saving below target "
               f"{args.target_stories}", flush=True)
 
     with open(path, "w", encoding="utf-8") as f:

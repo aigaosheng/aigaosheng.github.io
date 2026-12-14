@@ -82,6 +82,43 @@ class GenerateCodexTests(unittest.TestCase):
         self.assertNotIn("stdin", str(raised.exception))
 
 
+class GenerateClaudeTests(unittest.TestCase):
+    def test_runs_isolated_and_does_not_preapprove_bash(self):
+        reply = json.dumps({"result": "brief", "num_turns": 2, "total_cost_usd": 0.5,
+                            "usage": {"input_tokens": 1, "output_tokens": 4,
+                                      "cache_creation_input_tokens": 2,
+                                      "cache_read_input_tokens": 3}})
+        result = SimpleNamespace(returncode=0, stdout=reply, stderr="")
+        output = io.StringIO()
+        with patch.object(daily_briefs.subprocess, "run", return_value=result) as run, \
+                contextlib.redirect_stdout(output):
+            self.assertEqual(
+                daily_briefs.generate("research prompt", "claude", None, "high"), "brief")
+
+        command = run.call_args.args[0]
+        self.assertEqual(command[command.index("--tools") + 1], "WebSearch,WebFetch,Bash")
+        allowed = command.index("--allowedTools")
+        self.assertEqual(command[allowed + 1:allowed + 4], ["WebSearch", "WebFetch", "--model"])
+        self.assertIn("--safe-mode", command)
+        self.assertIn("--strict-mcp-config", command)
+        self.assertEqual(run.call_args.kwargs["input"], "research prompt")
+        self.assertIn("cache_write=2 cache_read=3 output=4 cost=$0.50", output.getvalue())
+
+
+class TopicRowTests(unittest.TestCase):
+    def test_every_topic_keeps_exactly_its_own_row(self):
+        text, prompt = daily_briefs.load_template()
+        slugs = daily_briefs.topic_slugs(text)
+        for topic in daily_briefs.TOPICS:
+            with self.subTest(topic=topic):
+                filtered = daily_briefs.only_topic_row(prompt, topic)
+                self.assertEqual(daily_briefs.topic_slugs(filtered),
+                                 {topic.lower(): slugs[topic.lower()]})
+                self.assertIn("| TOPIC | SERIES |", filtered)
+                dropped = set(prompt.splitlines()) - set(filtered.splitlines())
+                self.assertEqual(len(dropped), len(slugs) - 1)
+
+
 class RunTopicTargetTests(unittest.TestCase):
     def setUp(self):
         self.temp_dir = tempfile.TemporaryDirectory()
@@ -126,7 +163,7 @@ class RunTopicTargetTests(unittest.TestCase):
         self.assertEqual(generate.call_count, 2)
         retry_prompt = generate.call_args_list[1].args[0]
         self.assertIn("broader search", retry_prompt)
-        self.assertIn("Story 1", retry_prompt)
+        self.assertIn(make_brief(2).strip(), retry_prompt)
         with open(path, encoding="utf-8") as f:
             saved = f.read()
         self.assertEqual(daily_briefs.story_count(saved), 3)
@@ -142,6 +179,21 @@ class RunTopicTargetTests(unittest.TestCase):
             saved = f.read()
         self.assertEqual(daily_briefs.story_count(saved), 2)
         self.assertIn("below target 3", output)
+
+    def test_failed_retry_keeps_the_first_brief(self):
+        for second in (RuntimeError("usage limit"), "not a brief"):
+            with self.subTest(second=second):
+                result, path, _, output = self.run_with_replies([make_brief(2), second])
+                self.assertEqual(result, "short")
+                with open(path, encoding="utf-8") as f:
+                    self.assertEqual(daily_briefs.story_count(f.read()), 2)
+                self.assertIn("keeping the earlier", output)
+                os.remove(path)
+
+    def test_failed_first_attempt_is_still_a_failure(self):
+        result, path, _, _ = self.run_with_replies([RuntimeError("usage limit")])
+        self.assertEqual(result, "failed")
+        self.assertFalse(os.path.exists(path))
 
 
 if __name__ == "__main__":
