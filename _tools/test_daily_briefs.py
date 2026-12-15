@@ -105,6 +105,20 @@ class GenerateClaudeTests(unittest.TestCase):
         self.assertIn("cache_write=2 cache_read=3 output=4 cost=$0.50", output.getvalue())
 
 
+class GenerateClaudeErrorTests(unittest.TestCase):
+    def test_reports_the_error_message_not_the_raw_json(self):
+        message = "Failed to authenticate: this login reached its time limit"
+        for returncode in (0, 1):
+            with self.subTest(returncode=returncode):
+                reply = json.dumps({"is_error": True, "result": message,
+                                    "usage": {"input_tokens": 0}})
+                result = SimpleNamespace(returncode=returncode, stdout=reply, stderr="")
+                with patch.object(daily_briefs.subprocess, "run", return_value=result):
+                    with self.assertRaises(RuntimeError) as raised:
+                        daily_briefs.generate("research prompt", "claude", None, "high")
+                self.assertEqual(str(raised.exception), f"claude: {message}")
+
+
 class TopicRowTests(unittest.TestCase):
     def test_every_topic_keeps_exactly_its_own_row(self):
         text, prompt = daily_briefs.load_template()

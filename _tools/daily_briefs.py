@@ -255,15 +255,21 @@ def generate(prompt, provider, model, effort=None):
         # Run outside the repo so the session has no project context to lean on.
         result = subprocess.run(cmd, input=prompt, capture_output=True, text=True,
                                 timeout=TIMEOUT, cwd=tempfile.gettempdir())
+        try:
+            data = json.loads(result.stdout)
+            reply = data["result"]
+        except (ValueError, KeyError, TypeError):
+            data, reply = None, None
+        # An error reply (expired login, usage limit, API failure) carries its
+        # message in "result"; report that rather than the raw JSON.
+        if data is not None and data.get("is_error"):
+            raise RuntimeError(f"claude: {reply}")
         if result.returncode != 0:
             raise RuntimeError(result.stderr.strip() or result.stdout.strip()[:300]
                                or f"claude exited {result.returncode}")
         if result.stderr.strip():
             print(f"    claude stderr: {result.stderr.strip()[:300]}", flush=True)
-        try:
-            data = json.loads(result.stdout)
-            reply = data["result"]
-        except (ValueError, KeyError, TypeError):
+        if data is None:
             return result.stdout
         denials = data.get("permission_denials") or []
         names = sorted({d.get("tool_name", "?") for d in denials if isinstance(d, dict)})
