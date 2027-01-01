@@ -100,21 +100,3 @@ permalink: /AI-Fintech-Brief-2026-09-22/
 **AI+Fintech is moving from copilots to controlled execution.** The strongest signals today are not incremental improvements in chatbots or analytics, but the emergence of AI agents that can initiate payments, automate lending workflows and interact with regulated financial infrastructure.
 
 The next competitive layer will likely depend on **agent identity, delegated payment authority, fraud controls, auditability, liability frameworks and interoperability**. In other words, financial AI is increasingly becoming an infrastructure problem as much as a model problem.
-
-- Agentic
-- stablecoins
-- Interoperability
-keywords: []
-permalink: /aa/
-
----
-
-Payment
-AI+Fintech
-AI governance
-Enterprise AI
-AI security and risk
-AI finance in Singapore
-US AI vs China AI
-AI research & open-source LLM model
-AI investment & startup in China
